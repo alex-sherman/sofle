@@ -25,4 +25,5 @@ __pycache__/
 *.tmp
 Sofle_v2_soldered/Case/*.png
 Sofle_v2_soldered/Case/*.step
+Sofle_v2_soldered/Case/*.stl
 
