@@ -1,6 +1,6 @@
 /*
  * ZMK Common Devicetree Definition for Sofle v2 Wireless (Left & Right PCBs)
- * MCU Module: Raytac MDBT50Q-1MV2 (nRF52840)
+ * MCU Module: Raytac MDBT50Q-1MV2 (nRF52840, LCSC C5118826)
  *
  * Matrix Pinout (shared on both Left and Right PCBs):
  *   row0: P0.24 (MDBT50Q Pin 48)
@@ -16,10 +16,15 @@
  *   col4 (SW2/8/14/20/26):  P0.29 (MDBT50Q Pin 10)
  *   col5 (SW1/7/13/19):     P0.31 (MDBT50Q Pin 12)
  *
+ * Per-Key RGB (29x SK6812-EC20, LCSC C2909058, isolated by Q_LED P-FET + Q_LED_DRV N-FET):
+ *   RGB_EN (ext-power, active HIGH): P0.17 (MDBT50Q Pin 41)
+ *   RGB_DATA (spi3 MOSI via SN74AHCT1G125DBVR): P0.27 (MDBT50Q Pin 16)
+ *
  * Battery Voltage Divider:
  *   VBAT_SENSE: P0.30 / AIN6 (MDBT50Q Pin 14), R5 = 100k (high side), R6 = 220k (low side)
  */
 
+#include <dt-bindings/led/led.h>
 #include <dt-bindings/zmk/matrix_transform.h>
 
 / {
@@ -27,6 +32,13 @@
         zmk,kscan = &kscan0;
         zmk,matrix-transform = &default_transform;
         zmk,battery = &vbatt;
+        zmk,underglow = &led_strip;
+    };
+
+    EXT_POWER {
+        compatible = "zmk,ext-power-generic";
+        control-gpios = <&gpio0 17 GPIO_ACTIVE_HIGH>; /* RGB_EN: MDBT50Q Pin 41 (P0.17) */
+        init-delay-ms = <50>;
     };
 
     default_transform: keymap_transform_0 {
@@ -66,7 +78,7 @@
 
     vbatt: vbatt {
         compatible = "zmk,battery-voltage-divider";
-        io-channels = <&adc 6>; /* P0.30 = AIN6 */
+        io-channels = <&adc 6>; /* P0.30 = AIN6 (MDBT50Q Pin 14) */
         output-ohms = <220000>; /* R6 = 220k */
         full-ohms = <(100000 + 220000)>; /* R5 = 100k + R6 = 220k */
     };
@@ -90,4 +102,38 @@
 
 &usbd {
     status = "okay";
+};
+
+&pinctrl {
+    spi3_default: spi3_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_MOSI, 0, 27)>; /* RGB_DATA_3V3: MDBT50Q Pin 16 (P0.27) */
+        };
+    };
+
+    spi3_sleep: spi3_sleep {
+        group1 {
+            psels = <NRF_PSEL(SPIM_MOSI, 0, 27)>;
+            low-power-enable;
+        };
+    };
+};
+
+&spi3 {
+    compatible = "nordic,nrf-spim";
+    status = "okay";
+
+    pinctrl-0 = <&spi3_default>;
+    pinctrl-1 = <&spi3_sleep>;
+    pinctrl-names = "default", "sleep";
+
+    led_strip: ws2812@0 {
+        compatible = "worldsemi,ws2812-spi";
+        reg = <0>;
+        spi-max-frequency = <4000000>;
+        chain-length = <29>;
+        spi-one-frame = <0x70>;
+        spi-zero-frame = <0x40>;
+        color-mapping = <LED_COLOR_ID_GREEN LED_COLOR_ID_RED LED_COLOR_ID_BLUE>;
+    };
 };

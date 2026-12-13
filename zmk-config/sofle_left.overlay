@@ -1,12 +1,12 @@
 /*
  * ZMK Left Half Overlay for Sofle v2 Wireless (SofleKeyboard_Left)
  * Left-to-right physical column order:
- *   Col 0 (Outer/Pinky, SW6/12/18/24/30) -> col0 (P1.10)
- *   Col 1 (Ring,        SW5/11/17/23/29) -> col1 (P1.11)
- *   Col 2 (Middle,      SW4/10/16/22/28) -> col2 (P1.13)
- *   Col 3 (Index,       SW3/9/15/21/27)  -> col3 (P1.15)
- *   Col 4 (Inner Index, SW2/8/14/20/26)  -> col4 (P0.29)
- *   Col 5 (Innermost,   SW1/7/13/19)     -> SW25A (P0.31)
+ *   Col 0 (Outer/Pinky, SW6/12/18/24/30) -> col0 (P1.10, MDBT50Q Pin 3)
+ *   Col 1 (Ring,        SW5/11/17/23/29) -> col1 (P1.11, MDBT50Q Pin 4)
+ *   Col 2 (Middle,      SW4/10/16/22/28) -> col2 (P1.13, MDBT50Q Pin 6)
+ *   Col 3 (Index,       SW3/9/15/21/27)  -> col3 (P1.15, MDBT50Q Pin 8)
+ *   Col 4 (Inner Index, SW2/8/14/20/26)  -> col4 (P0.29, MDBT50Q Pin 10)
+ *   Col 5 (Innermost,   SW1/7/13/19)     -> SW25A (P0.31, MDBT50Q Pin 12)
  */
 
 #include "sofle_wireless.dtsi"
